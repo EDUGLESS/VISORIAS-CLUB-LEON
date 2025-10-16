@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Dashboard de Visorías – Club León (Mobile-Compat)</title>
+<style>
+  :root{
+    --bg:#07150F; --panel:#0E241B; --card:#0B1D16;
+    --muted:#A8C3B4; --text:#F0FFF8;
+    --accent:#007A33; --accent2:#C9A227;
+    --shadow: 0 10px 30px rgba(0,0,0,.35); --radius: 16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    background:
+      radial-gradient(1200px 800px at 10% -10%, #093A2E 0%, transparent 60%),
+      radial-gradient(1200px 800px at 110% 10%, #05251C 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+  }
+  header{position:sticky;top:0;z-index:9;backdrop-filter:blur(10px);background:linear-gradient(180deg, rgba(14,36,27,.85), rgba(14,36,27,.65));border-bottom:1px solid #ffffff10}
+  .wrap{max-width:1280px;margin:0 auto;padding:12px 16px}
+  .topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:40px;height:40px;border-radius:12px;background:conic-gradient(from 0deg,var(--accent),var(--accent2));box-shadow:0 0 24px rgba(0,122,51,.35)}
+  h1{margin:0;font-size:18px}
+  .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:0;cursor:pointer;padding:10px 14px;border-radius:12px;font-weight:800;box-shadow:var(--shadow);transition:.15s transform,.2s filter}
+  .btn:active{transform:translateY(1px) scale(.99);filter:brightness(.96)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent) 0%, #2CCE73 100%);color:#05150E}
+  .btn.secondary{background:linear-gradient(135deg,#113B2A,#0B2A1E);color:var(--text);border:1px solid #ffffff10}
+  .btn.ghost{background:#0c1f18;color:var(--text);border:1px solid #ffffff14}
+  select,input[type=search]{background:#0c1f18;color:var(--text);border:1px solid #ffffff14;border-radius:12px;padding:10px 12px;min-height:40px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:linear-gradient(180deg,#ffffff08,#ffffff04);border:1px solid #ffffff10;border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .kpi h3{margin:0;font-size:12px;color:var(--muted);letter-spacing:.3px}
+  .kpi .val{font-size:26px;font-weight:900;margin-top:6px}
+  .kpi canvas{width:100%;height:52px}
+  main{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr;gap:16px}
+  .kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:900px){.kanban{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.kanban{grid-template-columns:1fr}}
+  .col{background:linear-gradient(180deg,#ffffff08,#ffffff03);border:1px solid #ffffff10;border-radius:16px;padding:12px;min-height:280px}
+  .col h4{margin:0 0 10px 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .dropzone{min-height:220px;display:flex;flex-direction:column;gap:10px}
+  .dropzone.highlight{ outline:2px dashed rgba(255,255,255,.18); outline-offset:-8px; border-radius:12px; background:rgba(255,255,255,.03) }
+  .card{background:linear-gradient(180deg,rgba(0,122,51,.08), rgba(255,255,255,.03));border:1px solid rgba(0,122,51,.35);border-radius:14px;padding:12px;box-shadow:var(--shadow);touch-action:none; /* clave para pointer events */ }
+  .card.grabbing{opacity:.85; transform:scale(.98);}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chip{font-size:11px;padding:3px 7px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff18}
+  .badge{font-size:11px;padding:4px 8px;border-radius:999px;background:#C9A2272d;color:#F3E5B1;border:1px solid #C9A2275a}
+  aside{background:linear-gradient(180deg,#ffffff08,#ffffff03);border:1px solid #ffffff10;border-radius:16px;padding:14px}
+  .panel{background:linear-gradient(180deg,#ffffff05,#ffffff03);border:1px solid #ffffff10;border-radius:14px;padding:12px;margin-bottom:12px}
+  .panel h5{margin:0 0 8px;font-size:13px;color:#EAF5ED}
+  canvas.chart{width:100%;height:220px;background:linear-gradient(180deg,#ffffff03,transparent);border-radius:12px}
+  dialog{width:min(760px,96vw);border:1px solid #ffffff14;border-radius:20px;background:linear-gradient(180deg,#0c1f18,#0a1813);color:var(--text);box-shadow:var(--shadow)}
+  dialog::backdrop{backdrop-filter:blur(3px);background:#0006}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #ffffff12}
+  .modal-body{padding:14px 16px;max-height:70vh;overflow:auto}
+  .form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .form-grid .span2{grid-column:span 2}
+  .form-grid .span4{grid-column:span 4}
+  @media(max-width:720px){.form-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.form-grid{grid-template-columns:1fr}.form-grid .span2,.form-grid .span4{grid-column:auto}dialog{width:100vw;height:100dvh;margin:0;border-radius:0}.modal-body{max-height:calc(100dvh - 56px)}}
+  label{font-size:12px;color:var(--muted)}
+  input[type=text],input[type=number],select,textarea,input[type=date]{width:100%;background:#0c1f18;color:var(--text);border:1px solid #ffffff14;border-radius:12px;padding:10px;min-height:40px}
+  textarea{resize:vertical}
+  .range{display:grid;grid-template-columns:1fr 40px;gap:8px;align-items:center}
+  /* Backdrop polyfill */
+  .dlg-backdrop{position:fixed;inset:0;background:#0006;backdrop-filter:blur(3px);z-index:8;display:none}
+  /* Marca de agua */
+  .watermark{position:fixed;right:10px;bottom:6px;font-size:11px;color:#ffffff55;user-select:none;pointer-events:none}
+  /* Tabla detalle */
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{border-bottom:1px solid #ffffff16;padding:8px 6px;font-size:12px}
+  .table th{color:#A8C3B4;text-align:left}
+  .mini-btn{padding:6px 8px;border-radius:8px;border:1px solid #ffffff14;background:#0c1f18;color:var(--text);cursor:pointer}
+  .mini-btn.danger{border-color:#ff6666;color:#ff9a9a}
+  /* Ghost drag */
+  .ghost{position:fixed; top:0; left:0; z-index:9999; pointer-events:none; transform:translate(-9999px,-9999px); width:280px; opacity:.9; filter:drop-shadow(0 10px 20px rgba(0,0,0,.5));}
+  /* build: 2025-10-16 minimal-guard-dnd */
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div><h1>Dashboard de Visorías</h1><small class="muted">Club León • Registro y análisis</small></div>
+      </div>
+      <div class="actions">
+        <select id="filtroPosicion"><option value="">Todas las posiciones</option></select>
+        <select id="filtroCategoria"><option value="">Todas las categorías</option></select>
+        <input id="busqueda" type="search" placeholder="Buscar por nombre / escuela" />
+        <button id="btnJugador" class="btn primary">+ Registrar jugador</button>
+        <button id="btnVisoria" class="btn secondary">+ Agregar visoría</button>
+        <button id="btnCSV" class="btn ghost">Exportar CSV</button>
+        <button id="btnPDF" class="btn ghost">Exportar PDF</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><h3>Jugadores</h3><div class="val" id="kJugadores">0</div><canvas id="sparkJug"></canvas></div>
+      <div class="kpi"><h3>Visorías</h3><div class="val" id="kVisorias">0</div><canvas id="sparkVis"></canvas></div>
+      <div class="kpi"><h3>Promedio general</h3><div class="val" id="kPromedio">0</div><canvas id="sparkProm"></canvas></div>
+      <div class="kpi"><h3>Destacados</h3><div class="val" id="kTop">0</div><canvas id="sparkTop"></canvas></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="kanban" id="kanban">
+      <div class="col" data-status="pendiente"><h4>Pendiente</h4><div class="dropzone" id="col-pendiente"></div></div>
+      <div class="col" data-status="evaluacion"><h4>En evaluación</h4><div class="dropzone" id="col-evaluacion"></div></div>
+      <div class="col" data-status="destacado"><h4>Destacado</h4><div class="dropzone" id="col-destacado"></div></div>
+      <div class="col" data-status="descartado"><h4>Descartado</h4><div class="dropzone" id="col-descartado"></div></div>
+    </div>
+  </section>
+
+  <aside>
+    <h3>Análisis y comparativas</h3>
+    <div class="panel">
+      <h5>Progreso semanal (visorías registradas)</h5>
+      <canvas id="chartSemanal" class="chart" height="220"></canvas>
+    </div>
+    <div class="panel">
+      <h5>Comparar visorias de un jugador</h5>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+        <label>Jugador <select id="selJugadorAnalisis"></select></label>
+        <label>Métrica <select id="selMetricaAnalisis"></select></label>
+      </div>
+      <canvas id="chartJugador" class="chart" height="220"></canvas>
+    </div>
+    <div class="panel">
+      <h5>Comparar jugadores (promedios)</h5>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+        <label>Jugador A <select id="selJugadorA"></select></label>
+        <label>Jugador B <select id="selJugadorB"></select></label>
+      </div>
+      <canvas id="chartComparativo" class="chart" height="220"></canvas>
+    </div>
+
+    <div class="panel">
+      <h5>Vista rápida</h5>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px">
+        <label>Gráfico
+          <select id="selTipoExtra">
+            <option value="posicion">Distribución por posición</option>
+            <option value="funnel">Embudo de estados</option>
+            <option value="radar">Radar de métricas por posición</option>
+            <option value="heat">Heatmap: métrica vs posición</option>
+          </select>
+        </label>
+        <label>Posición (para radar) <select id="selPosRadar"></select></label>
+        <label>Métrica (para heatmap) <select id="selMetricHeat"></select></label>
+      </div>
+      <canvas id="chartExtra" class="chart" height="260"></canvas>
+    </div>
+  </aside>
+</main>
+
+<!-- Modales -->
+<dialog id="modalJugador">
+  <div class="modal-head">
+    <strong>Registrar jugador</strong>
+    <button class="iconbtn" onclick="closeDialog('modalJugador')" title="Cerrar"><span>✕</span></button>
+  </div>
+  <form id="formJugador" class="modal-body" method="dialog">
+    <div class="form-grid">
+      <div class="span2"><label>Nombre <input required name="nombre" type="text" placeholder="Nombre completo" /></label></div>
+      <div><label>Edad <input required name="edad" type="number" min="5" max="50" /></label></div>
+      <div><label>Categoría
+        <select required name="categoria"><option value="2007">2007</option><option value="2008">2008</option><option value="2009">2009</option><option value="2010">2010</option><option value="2011">2011</option><option value="2012">2012</option><option value="2013">2013</option><option value="2014">2014</option><option value="2015">2015</option><option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option></select></label></div>
+      <div class="span2"><label>Escuela / Institución <input required name="escuela" type="text" /></label></div>
+      <div><label>Estado <input required name="estado" type="text" /></label></div>
+      <div><label>Posición
+        <select required name="posicion" id="posicionJugador">
+          <option value="">Selecciona…</option>
+          <option>Portero</option>
+          <option>Lateral</option>
+          <option>Central</option>
+          <option>Contención</option>
+          <option>Interior</option>
+          <option>Volante-Extremo</option>
+          <option>Delantero Centro</option>
+        </select></label></div>
+      <div><label>Complexión <select required name="complexion"><option>Delgada</option><option>Media</option><option>Atlética</option><option>Robusta</option></select></label></div>
+      <div><label>Altura (cm) <input required name="altura" type="number" min="120" max="220" /></label></div>
+      <div><label>Pierna hábil <select required name="pierna"><option>Derecha</option><option>Izquierda</option><option>Ambas</option></select></label></div>
+      <div class="span4" style="display:flex;gap:10px;align-items:center"><button class="btn primary" type="submit">Guardar jugador</button><small class="muted">No se permiten nombres duplicados.</small></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalVisoria">
+  <div class="modal-head">
+    <strong><span id="visoriaTitle">Agregar visoría</span></strong>
+    <button class="iconbtn" onclick="closeDialog('modalVisoria')" title="Cerrar"><span>✕</span></button>
+  </div>
+  <form id="formVisoria" class="modal-body" method="dialog">
+    <input type="hidden" name="mode" id="visoriaMode" value="create" />
+    <input type="hidden" name="visoriaId" id="visoriaId" value="" />
+    <div class="form-grid">
+      <div class="span2"><label>Jugador <select required name="jugador" id="visoriaJugador"></select></label></div>
+      <div><label>Fecha <input required name="fecha" type="date" /></label></div>
+      <div><label>Lugar (opcional) <input name="lugar" type="text" placeholder="Cancha / sede" /></label></div>
+      <div class="span4" style="height:1px;background:#ffffff12;margin:6px 0"></div>
+      <div class="span4"><small class="muted">Califica de 0 a 100.</small></div>
+      <div id="metricsContainer" class="span4"></div>
+      <div class="span4" style="display:flex;gap:10px;align-items:center"><button class="btn primary" type="submit">Guardar</button><small class="muted">Se disparará una animación 🎉</small></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalDetalle">
+  <div class="modal-head">
+    <strong>Detalle del jugador</strong>
+    <button class="iconbtn" onclick="closeDialog('modalDetalle')" title="Cerrar"><span>✕</span></button>
+  </div>
+  <div class="modal-body">
+    <div id="detalleContenido"></div>
+  </div>
+</dialog>
+
+<div id="dlgBackdrop" class="dlg-backdrop"></div>
+<canvas id="fireworks"></canvas>
+<div class="watermark">Elaborado por LED Eduardo Daniel González García</div>
+
+<!-- Ghost para drag -->
+<div id="dragGhost" class="ghost"></div>
+
+<script>
+/* ========= Estado ========= */
+const STORAGE_KEY = 'scouting_players_mobile_compat';
+const POSICIONES = ['Portero','Lateral','Central','Contención','Interior','Volante-Extremo','Delantero Centro'];
+const POS_METRICS = {
+  'Portero': ['Juego Aéreo','Salida de balón','Reflejos','Blocaje','Saque Largo','Liderazgo'],
+  'Central': ['Juego Aéreo','Duelos Individuales','Marca al Hombre','Velocidad','Salida de Balón','Agresividad','Liderazgo'],
+  'Lateral': ['Juego Aéreo','Duelos Individuales','Marca al Hombre','Saque de banda','Velocidad','Ofensivo','Balón Parado (golpeo)','1v1 ofensivo','Agresividad','Liderazgo'],
+  'Contención': ['Juego aéreo','Marca al Hombre','Duelos Individuales','Salida de Balón','Liderazgo','Balón Parado','Hacia adelante','Recuperador'],
+  'Interior': ['Juego aéreo','Liderazgo','Balón Parado','Hacia adelante','Recuperador','Disparo Frontal','Último Pase','Calidad-Técnica','Box to box','Potencia','Marca al hombre'],
+  'Volante-Extremo': ['Juego aéreo','Marca al hombre','Liderazgo','Verticalidad','Disparo frontal','Centros','Último Pase','Calidad-técnica','Potencia','Velocidad','Balón parado (golpeo)','1v1 ofensivo','Goleador','Repliegue','Remate de cabeza'],
+  'Delantero Centro': ['Marca al hombre','Juego aéreo','Liderazgo','Disparo frontal','Último Pase','Calidad-técnica','Potencia','Velocidad','Balón parado (golpeo)','Juego de espaldas','Goleador','Presión','Rematador','Oportunista','Remate de cabeza']
+};
+function slug(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');}
+let state = { jugadores: [] };
+const uid = () => Math.random().toString(36).slice(2,9);
+const avg = arr => Math.round((arr.reduce((a,b)=>a+b,0) / Math.max(1,arr.length))||0);
+
+function v(fecha, metrics, lugar){
+  return { id: uid(), fecha, lugar: lugar||'', metrics, notas:'', promedio: avg(Object.values(metrics||{})) };
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ state.jugadores = JSON.parse(raw)||[]; }
+    else { seed(); save(); }
+    const todayISO = new Date().toISOString().slice(0,10);
+    state.jugadores.forEach(j=>{ if(!j.createdAt) j.createdAt = todayISO; });
+  }catch(e){ console.error('load error', e); seed(); save(); }
+}
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state.jugadores)); }
+function seed(){
+  const todayISO = new Date().toISOString().slice(0,10);
+  state.jugadores = [
+    { id: uid(), createdAt: todayISO, nombre:'Carlos Pérez', edad:16, categoria:'Sub-17', escuela:'Sec. 12', estado:'Guanajuato', posicion:'Portero', complexion:'Atlética', altura:178, pierna:'Derecha', status:'pendiente',
+      visorias:[ v('2025-08-20',{juego_aereo:72,salida_de_balon:65,reflejos:80,blocaje:74,saque_largo:70,liderazgo:68},'Cancha Norte'),
+                 v('2025-08-25',{juego_aereo:76,salida_de_balon:70,reflejos:82,blocaje:78,saque_largo:74,liderazgo:72},'Cancha Centro') ] },
+    { id: uid(), createdAt: todayISO, nombre:'Luis Ramírez', edad:18, categoria:'Sub-20', escuela:'CBTis 84', estado:'Jalisco', posicion:'Central', complexion:'Atlética', altura:183, pierna:'Izquierda', status:'evaluacion',
+      visorias:[ v('2025-08-22',{juego_aereo:68,duelos_individuales:73,marca_al_hombre:71,velocidad:64,salida_de_balon:66,agresividad:71,liderazgo:75},'Cancha Sur') ] },
+    { id: uid(), createdAt: todayISO, nombre:'Marco López', edad:20, categoria:'Libre', escuela:'U de G', estado:'Jalisco', posicion:'Delantero Centro', complexion:'Media', altura:179, pierna:'Ambas', status:'destacado',
+      visorias:[ v('2025-08-18',{marca_al_hombre:54,juego_aereo:64,liderazgo:62,disparo_frontal:71,ultimo_pase:66,calidad_tecnica:74,potencia:78,velocidad:76,balon_parado_golpeo:60,juego_de_espaldas:70,goleador:72,presion:69,rematador:75,oportunista:70,remate_de_cabeza:74},'Cancha Centro') ] }
+  ];
+}
+
+/* ========= Render ========= */
+function render(){
+  renderFilters();
+  ['pendiente','evaluacion','destacado','descartado'].forEach(st=>{ document.getElementById('col-'+st).innerHTML=''; });
+  const fPos = document.getElementById('filtroPosicion').value;
+  const fCat = document.getElementById('filtroCategoria').value;
+  const q = (document.getElementById('busqueda').value||'').toLowerCase();
+  const jugadores = state.jugadores.filter(j=> (!fPos || j.posicion===fPos) && (!fCat || j.categoria===fCat) && (!q || j.nombre.toLowerCase().includes(q) || j.escuela.toLowerCase().includes(q)));
+  for(const j of jugadores){
+    const card = makeCard(j);
+    (document.getElementById('col-'+j.status) || document.getElementById('col-pendiente')).appendChild(card);
+  }
+  attachPointerDnD(); // Pointer Events DnD
+  updateKpis(); drawSparklines(); drawChartSemanal(); updateSelectsAnalisis(); drawChartJugador(); drawChartComparativo();
+  setupExtrasUI(); drawChartExtra();
+}
+function makeCard(j){
+  const c = document.createElement('div');
+  c.className='card'; c.dataset.id=j.id; c.setAttribute('tabindex','0');
+  c.innerHTML = `
+    <div class="row">
+      <div><strong>${j.nombre}</strong><div class="muted" style="font-size:11px">${j.posicion} • ${j.categoria} • ${j.escuela}</div></div>
+      <span class="badge">${avg(j.visorias.map(v=>v.promedio)) || 0}</span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="chip">Visorías: ${j.visorias.length}</span>
+      <span class="chip">Altura: ${j.altura} cm</span>
+      <div style="display:flex;gap:6px">
+        <button class="mini-btn" data-action="add-visoria" title="Agregar visoría">＋</button>
+        <button class="mini-btn" data-action="ver" title="Ver detalle">👁️</button>
+        <button class="mini-btn danger" data-action="del" title="Eliminar">🗑️</button>
+      </div>
+    </div>`;
+  c.addEventListener('click', (e)=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    e.stopPropagation();
+    const act = btn.dataset.action;
+    if(act==='add-visoria') openModalVisoria(j.id);
+    if(act==='ver') openDetalle(j.id);
+    if(act==='del') eliminarJugador(j.id);
+  });
+  return c;
+}
+
+/* ========= Pointer Events DnD ========= */
+let drag = null;
+const ghost = document.getElementById('dragGhost');
+function attachPointerDnD(){
+  document.querySelectorAll('.card').forEach(card=>{
+    card.onpointerdown = (e)=>{
+      if(e.button!==0) return; // solo primario
+      // Evita iniciar el drag si el puntero comenzó sobre controles interactivos
+      if (e.target && e.target.closest('button, a, input, select, textarea, label')) return; // solo primario
+      drag = { card, id: card.dataset.id, startX: e.clientX, startY: e.clientY, dx:0, dy:0 };
+      card.classList.add('grabbing');
+      // preparar ghost
+      ghost.innerHTML = card.innerHTML;
+      ghost.style.width = card.getBoundingClientRect().width + 'px';
+      ghost.style.transform = `translate(${e.clientX+8}px, ${e.clientY+8}px)`;
+      ghost.style.display = 'block';
+      card.setPointerCapture(e.pointerId);
+    };
+    card.onpointermove = (e)=>{
+      if(!drag) return;
+      drag.dx = e.clientX - drag.startX; drag.dy = e.clientY - drag.startY;
+      ghost.style.transform = `translate(${e.clientX+8}px, ${e.clientY+8}px)`;
+      // resaltar dropzone bajo el puntero
+      document.querySelectorAll('.dropzone').forEach(d=> d.classList.remove('highlight'));
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const dz = el && (el.closest('.dropzone'));
+      if(dz) dz.classList.add('highlight');
+    };
+    card.onpointerup = (e)=>{
+      if(!drag) return;
+      card.releasePointerCapture(e.pointerId);
+      card.classList.remove('grabbing');
+      ghost.style.display = 'none';
+      // decidir destino
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const dz = el && (el.closest('.dropzone'));
+      document.querySelectorAll('.dropzone').forEach(d=> d.classList.remove('highlight'));
+      if(dz){
+        const status = dz.parentElement.dataset.status;
+        const j = state.jugadores.find(x=>x.id===drag.id);
+        if(j){ j.status = status; save(); render(); }
+      }
+      drag = null;
+    };
+  });
+}
+
+/* ========= Filtros ========= */
+function renderFilters(){
+  const posSel = document.getElementById('filtroPosicion');
+  const catSel = document.getElementById('filtroCategoria');
+  if(posSel.childElementCount<=1){ POSICIONES.forEach(p=>{ const o=document.createElement('option'); o.textContent=p; posSel.appendChild(o); }); }
+  if(catSel.childElementCount<=1){ ['2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024','2025'].forEach(c=>{ const o=document.createElement('option'); o.textContent=c; catSel.appendChild(o); }); }
+}
+
+/* ========= KPIs & Sparklines ========= */
+function updateKpis(){
+  const jugadores = state.jugadores;
+  const visor = jugadores.flatMap(j=>j.visorias);
+  const prom = avg(visor.map(v=>v.promedio)) || 0;
+  document.getElementById('kJugadores').textContent = jugadores.length;
+  document.getElementById('kVisorias').textContent = visor.length;
+  document.getElementById('kPromedio').textContent = prom;
+  document.getElementById('kTop').textContent = jugadores.filter(j=>j.status==='destacado').length;
+}
+function getLastDays(n){ const d=[]; const today = new Date(); for(let i=n-1;i>=0;i--){ const x=new Date(today); x.setDate(today.getDate()-i); d.push(x); } return d; }
+function sparkline(canvas, labels, values){
+  const dpr = window.devicePixelRatio||1; const w = canvas.clientWidth||120; const h = canvas.clientHeight||40;
+  canvas.width = w*dpr; canvas.height = h*dpr; const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h);
+  const max = Math.max(1, ...values); const step = w / Math.max(1,(values.length-1));
+  ctx.beginPath(); values.forEach((v,i)=>{ const x=i*step; const y=h-(v/max)*h; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+  const grad = ctx.createLinearGradient(0,0,0,h); grad.addColorStop(0,'rgba(0,122,51,.35)'); grad.addColorStop(1,'rgba(0,122,51,0)'); ctx.fillStyle=grad; ctx.fill();
+  ctx.beginPath(); values.forEach((v,i)=>{ const x=i*step; const y=h-(v/max)*h; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.lineWidth=2; ctx.strokeStyle='rgba(0,180,90,.95)'; ctx.stroke();
+}
+function drawSparklines(){
+  const dias = getLastDays(14).map(d=> d.toISOString().slice(0,10));
+  const jugadores = state.jugadores;
+  const visor = jugadores.flatMap(j=>j.visorias);
+  const jugSeries = dias.map(day=> jugadores.filter(j=> (j.createdAt||'') <= day).length );
+  const visSeries = dias.map(day=> visor.filter(v=> v.fecha===day).length );
+  const promSeries = dias.map(day=>{ const vis = visor.filter(v=> v.fecha<=day).map(v=>v.promedio); return vis.length? Math.round(vis.reduce((a,b)=>a+b,0)/vis.length) : 0; });
+  const topSeries = dias.map(day=> jugadores.filter(j=> j.status==='destacado' && j.visorias.some(v=>v.fecha<=day)).length );
+  sparkline(document.getElementById('sparkJug'), dias, jugSeries);
+  sparkline(document.getElementById('sparkVis'), dias, visSeries);
+  sparkline(document.getElementById('sparkProm'), dias, promSeries);
+  sparkline(document.getElementById('sparkTop'), dias, topSeries);
+}
+
+/* ========= Charts ========= */
+function setupCanvas(canvas){ const dpr = window.devicePixelRatio||1; const w = canvas.clientWidth||320; const h = canvas.clientHeight||180; canvas.width = w*dpr; canvas.height = h*dpr; const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h); return {ctx,w,h}; }
+function drawLineChart(canvas, labels, data){
+  const {ctx,w,h} = setupCanvas(canvas); const pad = 26; const max = Math.max(1, Math.max(...data,0));
+  ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1; for(let i=0;i<=5;i++){ const y=pad+(h-pad*2)*i/5; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke(); }
+  const pts = labels.map((_,i)=>({x: pad + i*(w-pad*2)/(Math.max(1,labels.length-1)), y: pad + (h-pad*2)}));
+  const targetY = data.map(v=> pad + (1 - (v/Math.max(1,max)))*(h-pad*2));
+  let t=0; const T=25;
+  (function frame(){ t++; ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(255,255,255,.08)'; for(let i=0;i<=5;i++){ const y=pad+(h-pad*2)*i/5; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke(); }
+    ctx.beginPath(); pts.forEach((p,i)=>{ p.y += (targetY[i]-p.y)*.18; i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); });
+    ctx.lineWidth=2; ctx.strokeStyle='rgba(0,122,51,.95)'; ctx.stroke();
+    if(t<T) requestAnimationFrame(frame);
+  })();
+}
+function drawGroupedBars(canvas, cats, series){
+  const {ctx,w,h} = setupCanvas(canvas); const padL=36, padR=14, padT=18, padB=24; const gh=h-padT-padB; const gw=w-padL-padR;
+  ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1; for(let i=0;i<=5;i++){ const y=padT + gh*i/5; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke(); }
+  const groups=cats.length, S=series.length; if(!groups||!S) return;
+  const groupW = gw/groups; const barW = Math.min(26,(groupW-16)/S); let prog=0, steps=30;
+  (function frame(){ prog=Math.min(1,prog+1/steps); ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(255,255,255,.08)'; for(let i=0;i<=5;i++){ const y=padT + gh*i/5; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke(); }
+    for(let g=0; g<groups; g++){ const cx=padL + g*groupW + groupW/2; ctx.fillStyle='#ffffffb0'; ctx.font='11px system-ui'; ctx.textAlign='center';
+      const label=cats[g]; ctx.fillText(label.length>14?label.slice(0,12)+'…':label, cx, h-6);
+      for(let s=0; s<S; s++){ const val=(series[s].data[g]||0); const hval=gh*(val/100)*prog; const x=cx-(S*barW+(S-1)*6)/2 + s*(barW+6); const y=padT + gh - hval;
+        ctx.fillStyle = s%2? 'rgba(0,122,51,.9)' : 'rgba(201,162,39,.9)'; ctx.fillRect(x,y,barW,hval);
+        ctx.fillStyle='#fff'; ctx.font='10px system-ui'; ctx.fillText(Math.round(val), x+barW/2, y-4);
+      }
+    }
+    if(prog<1) requestAnimationFrame(frame);
+  })();
+}
+function drawChartSemanal(){
+  const c = document.getElementById('chartSemanal');
+  const dias = getLastDays(7);
+  const labels = dias.map(d=> d.toLocaleDateString('es-MX',{weekday:'short'}));
+  const iso = dias.map(d=> d.toISOString().slice(0,10));
+  const visor = state.jugadores.flatMap(j=>j.visorias);
+  const conteo = iso.map(day=> visor.filter(v=> v.fecha===day).length );
+  drawLineChart(c, labels, conteo);
+}
+function updateSelectsAnalisis(){
+  const selJ = document.getElementById('selJugadorAnalisis');
+  const selA = document.getElementById('selJugadorA');
+  const selB = document.getElementById('selJugadorB');
+  const options = ['<option value="">Selecciona…</option>'].concat(state.jugadores.map(j=>`<option value="${j.id}">${j.nombre}</option>`)).join('');
+  const curA = selA.value, curB = selB.value, curJ = selJ.value;
+  selJ.innerHTML = options; selA.innerHTML = options; selB.innerHTML = options;
+  if(state.jugadores.some(j=>j.id===curA)) selA.value = curA;
+  if(state.jugadores.some(j=>j.id===curB)) selB.value = curB;
+  if(state.jugadores.some(j=>j.id===curJ)) selJ.value = curJ;
+  const allKeys = new Set(); state.jugadores.flatMap(j=>j.visorias).forEach(v=> Object.keys(v.metrics||{}).forEach(k=> allKeys.add(k)));
+  const selM = document.getElementById('selMetricaAnalisis');
+  selM.innerHTML = allKeys.size? Array.from(allKeys).map(k=>`<option value="${k}">${k.replace(/_/g,' ')}</option>`).join('') : '<option value="">(sin datos)</option>';
+}
+function drawChartJugador(){
+  const canvas = document.getElementById('chartJugador');
+  const id = document.getElementById('selJugadorAnalisis').value;
+  const metKey = document.getElementById('selMetricaAnalisis').value;
+  const j = state.jugadores.find(x=>x.id===id);
+  if(!j || !metKey){ setupCanvas(canvas); return; }
+  const cats = j.visorias.map(v=> v.fecha );
+  const data = j.visorias.map(v=> v.metrics[metKey] || 0);
+  drawGroupedBars(canvas, cats, [{label:'Jugador', data}]);
+}
+function drawChartComparativo(){
+  const canvas = document.getElementById('chartComparativo');
+  const a = state.jugadores.find(x=>x.id===document.getElementById('selJugadorA').value);
+  const b = state.jugadores.find(x=>x.id===document.getElementById('selJugadorB').value);
+  if(!a || !b){ setupCanvas(canvas); return; }
+  const allKeys = new Set(); [...a.visorias, ...b.visorias].forEach(v=> Object.keys(v.metrics||{}).forEach(k=> allKeys.add(k)));
+  const cats = Array.from(allKeys).map(k=> k.replace(/_/g,' ').replace(/\b\w/g,s=>s.toUpperCase()));
+  const avgFor = (j,k)=> avg(j.visorias.map(v=> v.metrics[k]||0));
+  const avgA = Array.from(allKeys).map(k=> avgFor(a,k));
+  const avgB = Array.from(allKeys).map(k=> avgFor(b,k));
+  drawGroupedBars(canvas, cats, [ {label:a.nombre, data:avgA}, {label:b.nombre, data:avgB} ]);
+}
+
+/* ========= Modales + Polyfill ========= */
+const supportsDialog = typeof HTMLDialogElement === 'function' && 'showModal' in HTMLDialogElement.prototype;
+const backdrop = document.getElementById('dlgBackdrop');
+function openDialog(id){
+  const dlg = document.getElementById(id);
+  if(supportsDialog){ dlg.showModal(); return; }
+  dlg.setAttribute('open',''); dlg.style.display='block'; backdrop.style.display='block'; document.documentElement.style.overflow='hidden';
+}
+function closeDialog(id){
+  const dlg = document.getElementById(id);
+  if(supportsDialog){ try{ dlg.close(); }catch(e){ dlg.removeAttribute('open'); dlg.style.display='none'; } }
+  else { dlg.removeAttribute('open'); dlg.style.display='none'; backdrop.style.display='none'; document.documentElement.style.overflow=''; }
+}
+backdrop.addEventListener('click', ()=>{ ['modalJugador','modalVisoria','modalDetalle'].forEach(id=>{ const d=document.getElementById(id); if(d.hasAttribute('open')||d.style.display==='block') closeDialog(id); }); });
+
+/* ========= Formularios ========= */
+function openModalJugador(){ document.getElementById('formJugador').reset(); openDialog('modalJugador'); }
+function openModalVisoria(jugadorId, visoriaId=null){
+  const sel = document.getElementById('visoriaJugador');
+  sel.innerHTML = state.jugadores.map(j=>`<option value="${j.id}">${j.nombre}</option>`).join('');
+  document.getElementById('formVisoria').reset();
+  document.getElementById('visoriaMode').value = visoriaId? 'edit' : 'create';
+  document.getElementById('visoriaId').value = visoriaId || '';
+  document.getElementById('visoriaTitle').textContent = visoriaId? 'Editar visoría' : 'Agregar visoría';
+  const fechaInput = document.querySelector('#formVisoria [name="fecha"]');
+  fechaInput.value = new Date().toISOString().slice(0,10);
+  if(jugadorId) sel.value = jugadorId;
+  buildMetricsForSelectedPlayer();
+  if(visoriaId){
+    const j = state.jugadores.find(x=>x.id===jugadorId);
+    const v = j?.visorias.find(v=>v.id===visoriaId);
+    if(v){
+      fechaInput.value = v.fecha;
+      document.querySelector('#formVisoria [name="lugar"]').value = v.lugar||'';
+      for(const [k,val] of Object.entries(v.metrics||{})){
+        const input = document.querySelector(`#formVisoria [name="${k}"]`);
+        if(input){ input.value = val; const out = input.parentElement.querySelector('output'); if(out) out.value = val; }
+      }
+    }
+  }
+  openDialog('modalVisoria');
+}
+document.getElementById('visoriaJugador').addEventListener('change', buildMetricsForSelectedPlayer);
+
+function buildMetricsForSelectedPlayer(){
+  const sel = document.getElementById('visoriaJugador');
+  const j = state.jugadores.find(x=>x.id===sel.value);
+  const cont = document.getElementById('metricsContainer');
+  cont.innerHTML='';
+  if(!j){ cont.innerHTML='<small class="muted">Selecciona un jugador</small>'; return; }
+  const items = POS_METRICS[j.posicion] || [];
+  items.forEach(label=>{
+    const k = slug(label);
+    const wrap = document.createElement('div');
+    wrap.className='span2';
+    wrap.innerHTML = `<label>${label}
+      <div class="range"><input required name="${k}" type="range" min="0" max="100" value="60" oninput="nextElementSibling.value=value"><output>60</output></div>
+    </label>`;
+    cont.appendChild(wrap);
+  });
+}
+
+function handleFormJugador(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const nombre = (fd.get('nombre')||'').trim();
+  if(state.jugadores.some(j=> j.nombre.toLowerCase()===nombre.toLowerCase())){ alert('Ya existe un jugador con ese nombre.'); return; }
+  const todayISO = new Date().toISOString().slice(0,10);
+  const jugador = {
+    id: uid(), createdAt: todayISO, nombre,
+    edad: +fd.get('edad'), categoria: fd.get('categoria'), escuela: fd.get('escuela'), estado: fd.get('estado'),
+    posicion: fd.get('posicion'), complexion: fd.get('complexion'), altura: +fd.get('altura'), pierna: fd.get('pierna'),
+    status:'pendiente', visorias: []
+  };
+  state.jugadores.push(jugador); save(); closeDialog('modalJugador'); render(); fireworks();
+}
+function handleFormVisoria(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const mode = fd.get('mode')||'create';
+  const visId = fd.get('visoriaId')||null;
+  const id = fd.get('jugador');
+  const j = state.jugadores.find(x=>x.id===id);
+  if(!j){ alert('Selecciona un jugador válido'); return; }
+  const metrics = {};
+  for (const [k,v] of fd.entries()){
+    if(['jugador','fecha','lugar','notas','mode','visoriaId'].includes(k)) continue;
+    if(!isNaN(Number(v))) metrics[k] = +v;
+  }
+  const fecha = fd.get('fecha'); const lugar = fd.get('lugar')||'';
+  if(mode==='edit' && visId){
+    const vv = j.visorias.find(v=>v.id===visId);
+    if(vv){ vv.fecha = fecha; vv.lugar = lugar; vv.metrics = metrics; vv.promedio = avg(Object.values(metrics)); }
+  }else{
+    const item = { id: uid(), fecha, lugar, metrics, notas: fd.get('notas')||'', promedio: avg(Object.values(metrics)) };
+    j.visorias.push(item); if(j.status==='pendiente') j.status='evaluacion';
+  }
+  save(); closeDialog('modalVisoria'); render(); fireworks();
+}
+
+/* ========= Detalle con edición/eliminación ========= */
+function openDetalle(jugId){
+  const j = state.jugadores.find(x=>x.id===jugId); if(!j) return;
+  const cont = document.getElementById('detalleContenido');
+  let html = `
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px">
+      <div><strong>${j.nombre}</strong><div class="muted" style="font-size:12px">${j.posicion} • ${j.categoria} • ${j.escuela}</div></div>
+      <div class="muted" style="font-size:12px">${j.estado} • ${j.altura} cm • Pierna ${j.pierna}</div>
+    </div>`;
+  if(!j.visorias.length){
+    html += `<div class="muted">Sin visorías registradas.</div>`;
+  } else {
+    html += `<table class="table"><thead><tr><th>Fecha</th><th>Lugar</th><th>Promedio</th><th>Métricas</th><th>Acciones</th></tr></thead><tbody>`;
+    html += j.visorias.map(v=>{
+      const metricStr = Object.entries(v.metrics||{}).map(([k,val])=>`${k.replace(/_/g,' ')}: ${val}`).join(', ');
+      return `<tr>
+        <td>${v.fecha}</td><td>${v.lugar||'-'}</td><td>${v.promedio}</td>
+        <td>${metricStr}</td>
+        <td>
+          <button class="mini-btn" onclick="openModalVisoria('${j.id}','${v.id}')">Editar</button>
+          <button class="mini-btn danger" onclick="deleteVisoria('${j.id}','${v.id}')">Eliminar</button>
+        </td>
+      </tr>`;
+    }).join('');
+    html += `</tbody></table>`;
+  }
+  cont.innerHTML = html;
+  openDialog('modalDetalle');
+}
+function deleteVisoria(jugId, visId){
+  const j = state.jugadores.find(x=>x.id===jugId); if(!j) return;
+  if(!confirm('¿Eliminar esta visoría?')) return;
+  j.visorias = j.visorias.filter(v=>v.id!==visId);
+  save(); openDetalle(jugId); render();
+}
+
+/* ========= Extras ========= */
+function setupExtrasUI(){
+  const selPos = document.getElementById('selPosRadar');
+  if(!selPos.options.length) selPos.innerHTML = POSICIONES.map(p=>`<option value="${p}">${p}</option>`).join('');
+  const allKeys = new Set(); state.jugadores.flatMap(j=>j.visorias).forEach(v=> Object.keys(v.metrics||{}).forEach(k=> allKeys.add(k)));
+  const selMet = document.getElementById('selMetricHeat');
+  if(!selMet.options.length) selMet.innerHTML = Array.from(allKeys).map(k=>`<option value="${k}">${k.replace(/_/g,' ')}</option>`).join('');
+  ['selTipoExtra','selPosRadar','selMetricHeat'].forEach(id => document.getElementById(id).onchange = drawChartExtra);
+}
+function drawChartExtra(){
+  const type = document.getElementById('selTipoExtra').value;
+  const canvas = document.getElementById('chartExtra');
+  if(type==='posicion') return chartDistribucionPosicion(canvas);
+  if(type==='funnel') return chartFunnelEstados(canvas);
+  if(type==='radar') return chartRadarPosicion(canvas, document.getElementById('selPosRadar').value);
+  if(type==='heat') return chartHeatMetricPos(canvas, document.getElementById('selMetricHeat').value);
+}
+const POS_LABELS = POSICIONES;
+function chartDistribucionPosicion(canvas){
+  const counts = POSICIONES.map(p=> state.jugadores.filter(j=>j.posicion===p).length );
+  drawGroupedBars(canvas, POS_LABELS, [{label:'Jugadores', data: counts.map(c=> Math.min(100, c*10))}]);
+}
+function chartFunnelEstados(canvas){
+  const estados = ['pendiente','evaluacion','destacado','descartado'];
+  const labels = ['Pendiente','En evaluación','Destacado','Descartado'];
+  const counts = estados.map(st=> state.jugadores.filter(j=>j.status===st).length );
+  drawGroupedBars(canvas, labels, [{label:'Estados', data: counts.map(c=> Math.min(100, c*20))}]);
+}
+function chartRadarPosicion(canvas, posicion){
+  const {ctx,w,h} = setupCanvas(canvas);
+  const metrics = (POS_METRICS[posicion]||[]).map(m=>({k:slug(m), l:m}));
+  if(!metrics.length){ ctx.fillStyle='#fff'; ctx.fillText('Sin métricas', 10, 20); return; }
+  const jugadores = state.jugadores.filter(j=> j.posicion===posicion);
+  const avgVals = metrics.map(m=>{
+    const arr = jugadores.flatMap(j=> j.visorias.map(v=> v.metrics[m.k]||0));
+    return arr.length? avg(arr) : 0;
+  });
+  const cx=w/2, cy=h/2, R=Math.min(w,h)*0.36;
+  ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.fillStyle='rgba(0,122,51,.25)'; ctx.lineWidth=1;
+  metrics.forEach((m,i)=>{
+    const ang = (Math.PI*2*i/metrics.length) - Math.PI/2;
+    const x = cx + Math.cos(ang)*R, y = cy + Math.sin(ang)*R;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='10px system-ui'; ctx.textAlign='center'; ctx.fillText(m.l, x, y-2);
+  });
+  ctx.beginPath();
+  metrics.forEach((m,i)=>{
+    const v = (avgVals[i]||0)/100;
+    const ang = (Math.PI*2*i/metrics.length) - Math.PI/2;
+    const x = cx + Math.cos(ang)*R*v, y = cy + Math.sin(ang)*R*v;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.closePath(); ctx.fillStyle='rgba(0,122,51,.35)'; ctx.fill(); ctx.strokeStyle='rgba(0,122,51,.95)'; ctx.lineWidth=2; ctx.stroke();
+}
+function chartHeatMetricPos(canvas, metricKey){
+  const {ctx,w,h} = setupCanvas(canvas);
+  const margin=30; const cellH=24; const cats = POSICIONES;
+  const vals = cats.map(p=>{
+    const jug = state.jugadores.filter(j=>j.posicion===p);
+    const arr = jug.flatMap(j=> j.visorias.map(v=> v.metrics[metricKey]||0));
+    return arr.length? avg(arr) : 0;
+  });
+  const max = 100;
+  cats.forEach((p,i)=>{
+    const y = margin + i*cellH;
+    const v = vals[i]/max;
+    const grd = ctx.createLinearGradient(0,y, w, y);
+    grd.addColorStop(0, 'rgba(0,122,51,.25)');
+    grd.addColorStop(v, 'rgba(0,122,51,.9)');
+    grd.addColorStop(v+0.0001, 'rgba(255,255,255,.08)');
+    grd.addColorStop(1, 'rgba(255,255,255,.08)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(120, y-14, w-160, 18);
+    ctx.fillStyle='#fff'; ctx.font='12px system-ui'; ctx.fillText(p, 12, y);
+    ctx.fillStyle='#fff'; ctx.font='11px system-ui'; ctx.textAlign='right'; ctx.fillText(vals[i], w-20, y);
+    ctx.textAlign='left';
+  });
+}
+
+/* ========= Exportaciones ========= */
+function exportCSV(){
+  const baseCols = ['Jugador','Posición','Categoría','Estado','Escuela','Altura_cm','Pierna','Status','Fecha','Lugar'];
+  const metricSet = new Set(); state.jugadores.flatMap(j=>j.visorias).forEach(v=> Object.keys(v.metrics||{}).forEach(k=> metricSet.add(k)));
+  const metricCols = Array.from(metricSet);
+  const header = baseCols.concat(metricCols).join(',');
+  const rows = [];
+  state.jugadores.forEach(j=>{
+    if(!j.visorias.length){ rows.push([j.nombre,j.posicion,j.categoria,j.estado,j.escuela,j.altura,j.pierna,j.status,'',''].concat(metricCols.map(()=>''))); }
+    j.visorias.forEach(v=>{
+      const row = [j.nombre,j.posicion,j.categoria,j.estado,j.escuela,j.altura,j.pierna,j.status,v.fecha,v.lugar||'']
+        .concat(metricCols.map(k=> (v.metrics||{})[k]??'' ));
+      rows.push(row);
+    });
+  });
+  const csv = [header].concat(rows.map(r=> r.map(x=> `"${String(x).replace(/"/g,'""')}"`).join(','))).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'visorias_export.csv'; a.click(); URL.revokeObjectURL(url);
+}
+function exportPDF(){
+  // Debe dispararse tras gesto del usuario (click), iOS lo permite.
+  const w = window.open('', '_blank');
+  const style = `
+    <style>
+      body{font-family:system-ui,Segoe UI,Roboto; padding:16px; color:#111}
+      h1{font-size:18px;margin:0 0 10px}
+      h2{font-size:15px;margin:16px 0 8px}
+      table{width:100%;border-collapse:collapse;font-size:12px}
+      th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+      th{background:#f2f2f2}
+      .muted{color:#666}
+      /* build: 2025-10-16 minimal-guard-dnd */
+</style>`;
+  const kJug = state.jugadores.length;
+  const kVis = state.jugadores.reduce((a,j)=>a+j.visorias.length,0);
+  const proms = state.jugadores.flatMap(j=>j.visorias.map(v=>v.promedio));
+  const kProm = proms.length? Math.round(proms.reduce((a,b)=>a+b,0)/proms.length):0;
+  const kTop = state.jugadores.filter(j=>j.status==='destacado').length;
+  let html = `<html><head>${style}</head><body>
+    <h1>Reporte de Visorías – Club León</h1>
+    <div class="muted">Generado: ${new Date().toLocaleString()}</div>
+    <h2>KPIs</h2>
+    <table><tr><th>Jugadores</th><th>Visorías</th><th>Promedio general</th><th>Destacados</th></tr>
+    <tr><td>${kJug}</td><td>${kVis}</td><td>${kProm}</td><td>${kTop}</td></tr></table>
+    <h2>Detalle</h2>
+    <table><thead><tr><th>Jugador</th><th>Posición</th><th>Categoría</th><th>Status</th><th>Fecha</th><th>Lugar</th><th>Métricas</th></tr></thead><tbody>`;
+  state.jugadores.forEach(j=>{
+    if(!j.visorias.length){
+      html += `<tr><td>${j.nombre}</td><td>${j.posicion}</td><td>${j.categoria}</td><td>${j.status}</td><td>-</td><td>-</td><td>-</td></tr>`;
+    } else {
+      j.visorias.forEach(v=>{
+        const metricStr = Object.entries(v.metrics||{}).map(([k,val])=> `${k.replace(/_/g,' ')}: ${val}`).join(', ');
+        html += `<tr><td>${j.nombre}</td><td>${j.posicion}</td><td>${j.categoria}</td><td>${j.status}</td><td>${v.fecha}</td><td>${v.lugar||'-'}</td><td>${metricStr}</td></tr>`;
+      });
+    }
+  });
+  html += `</tbody></table><script>window.onload=()=>{ window.print(); }<\/script></body></html>`;
+  w.document.write(html); w.document.close();
+}
+
+/* ========= Acciones varias ========= */
+function eliminarJugador(id){
+  if(!confirm('¿Eliminar jugador y sus visorías?')) return;
+  state.jugadores = state.jugadores.filter(j=>j.id!==id);
+  save(); render();
+}
+
+/* ========= Eventos ========= */
+function debounce(fn,ms){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); }; }
+window.addEventListener('DOMContentLoaded', ()=>{
+  load(); render();
+  document.getElementById('btnJugador').addEventListener('click', openModalJugador, {passive:true});
+  document.getElementById('btnVisoria').addEventListener('click', ()=> openModalVisoria(), {passive:true});
+  document.getElementById('formJugador').addEventListener('submit', handleFormJugador);
+  document.getElementById('formVisoria').addEventListener('submit', handleFormVisoria);
+  document.getElementById('filtroPosicion').addEventListener('change', render);
+  document.getElementById('filtroCategoria').addEventListener('change', render);
+  document.getElementById('busqueda').addEventListener('input', debounce(render,150));
+  ['selJugadorAnalisis','selMetricaAnalisis','selJugadorA','selJugadorB'].forEach(id=> document.getElementById(id).addEventListener('change', render));
+  document.getElementById('btnCSV').addEventListener('click', exportCSV);
+  document.getElementById('btnPDF').addEventListener('click', exportPDF);
+});
+// Recalcular gráficos en resize (iOS rota/pantalla cambia densidad)
+window.addEventListener('resize', debounce(()=>{ drawSparklines(); drawChartSemanal(); drawChartJugador(); drawChartComparativo(); drawChartExtra(); }, 200));
+
+/* ========= Fireworks ========= */
+function fireworks(){
+  const cvs = document.getElementById('fireworks');
+  const dpr = window.devicePixelRatio||1; const w = window.innerWidth; const h = window.innerHeight;
+  cvs.width = w*dpr; cvs.height = h*dpr; cvs.style.display='block';
+  const ctx = cvs.getContext('2d'); ctx.scale(dpr,dpr);
+  const N = 36; const cx=w/2, cy=Math.min(h*.38, h/2);
+  const parts = [...Array(N)].map((_,i)=>({
+    x:cx, y:cy, r: 2+Math.random()*2, a: i*(Math.PI*2/N), v: 2.6+Math.random()*1.6,
+    col: i%2? 'rgba(0,122,51,' : 'rgba(201,162,39,'
+  }));
+  let t=0; const T=55;
+  (function frame(){
+    t++; ctx.clearRect(0,0,w,h);
+    parts.forEach(p=>{
+      const spd = p.v*(1- t/T*0.6);
+      p.x += Math.cos(p.a)*spd; p.y += Math.sin(p.a)*spd + 0.05*t;
+      const alpha = Math.max(0, 1 - t/T);
+      ctx.beginPath(); ctx.fillStyle = p.col + alpha + ')'; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    });
+    if(t<T) requestAnimationFrame(frame); else cvs.style.display='none';
+  })();
+}
+</script>
+</body>
+</html>
